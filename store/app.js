@@ -140,11 +140,14 @@
 
   function resolveApkUrl(game) {
     const host = window.location.hostname || "";
-    if (host.endsWith(".github.io")) {
-      const owner = host.split(".")[0];
-      const parts = window.location.pathname.split("/").filter(Boolean);
-      const repo = parts.length > 0 ? parts[0] : `${owner}.github.io`;
-      return `https://github.com/${owner}/${repo}/releases/download/v1.0.0/${encodeURIComponent(game.apkFile)}`;
+    if (host && host !== "127.0.0.1" && host !== "localhost") {
+      if (host.endsWith(".github.io")) {
+        const owner = host.split(".")[0];
+        const parts = window.location.pathname.split("/").filter(Boolean);
+        const repo = parts.length > 0 ? parts[0] : `${owner}.github.io`;
+        return `https://github.com/${owner}/${repo}/releases/download/v1.0.0/${encodeURIComponent(game.apkFile)}`;
+      }
+      return `https://github.com/afroz01q/Games-ThePhi/releases/download/v1.0.0/${encodeURIComponent(game.apkFile)}`;
     }
     return game.apkUrl;
   }
