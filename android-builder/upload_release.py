@@ -2,6 +2,7 @@
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -10,7 +11,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 APKS_DIR = os.path.join(ROOT, "apks")
 
 
-def gh_request(url: str, token: str, method: str = "GET", data: bytes | None = None, content_type: str = "application/json"):
+def gh_request(url: str, token: str, method: str = "GET", data: bytes | None = None, content_type: str = "application/json", timeout: int = 600):
     headers = {
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
@@ -20,7 +21,7 @@ def gh_request(url: str, token: str, method: str = "GET", data: bytes | None = N
     if data is not None:
         headers["Content-Type"] = content_type
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    with urllib.request.urlopen(req) as resp:
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
@@ -64,8 +65,16 @@ def main():
         with open(path, "rb") as f:
             data = f.read()
         url = f"{upload_base}?name={urllib.parse.quote(name)}"
-        gh_request(url, token, method="POST", data=data, content_type="application/vnd.android.package-archive")
-        print(f"[{i}/{len(apks)}] Uploaded {name} ({len(data) / (1024 * 1024):.1f} MB)", flush=True)
+        for attempt in range(1, 5):
+            try:
+                gh_request(url, token, method="POST", data=data, content_type="application/vnd.android.package-archive")
+                print(f"[{i}/{len(apks)}] Uploaded {name} ({len(data) / (1024 * 1024):.1f} MB)", flush=True)
+                break
+            except Exception as exc:
+                if attempt == 4:
+                    raise
+                print(f"[{i}/{len(apks)}] Retry {attempt} for {name}: {exc}", flush=True)
+                time.sleep(3 * attempt)
 
     print("All APKs uploaded!")
 
