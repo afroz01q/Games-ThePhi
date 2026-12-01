@@ -8,6 +8,9 @@ apks/*.apk
 android-builder/build/
 android-builder/release.jks
 
+# Local SQLite database
+store/thephi.db
+
 # OS / Python caches
 .DS_Store
 Thumbs.db
